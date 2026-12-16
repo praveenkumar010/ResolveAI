@@ -1,0 +1,23 @@
+{
+  "data_source": "synthetic authored complaints",
+  "selected_model": "logistic_regression",
+  "validation_macro_f1": {
+    "logistic_regression": 0.7444444444444445,
+    "multinomial_nb": 0.7444444444444445
+  },
+  "test_macro_f1": 0.8333333333333334,
+  "test_accuracy": 0.8333333333333334,
+  "test_majority_baseline_accuracy": 0.16666666666666666,
+  "train_rows": 36,
+  "validation_rows": 12,
+  "test_rows": 12,
+  "classes": [
+    "Checking or savings account",
+    "Credit card",
+    "Credit reporting",
+    "Debt collection",
+    "Money transfer",
+    "Mortgage"
+  ],
+  "limitations": "Random stratified split; exact normalized duplicates removed for CFPB, near-duplicates and temporal drift not addressed. Probabilities are not calibrated."
+}
