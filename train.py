@@ -31,7 +31,7 @@ def fixture(): return pd.DataFrame([(clean(t),label) for label,ts in EXAMPLES.it
 
 def train(df,source,out):
     out.mkdir(parents=True,exist_ok=True); tr,rest=train_test_split(df,test_size=.4,stratify=df.label,random_state=42); va,te=train_test_split(rest,test_size=.5,stratify=rest.label,random_state=43)
-    models={name:make_pipeline(TfidfVectorizer(ngram_range=(1,2),max_features=60000,sublinear_tf=True),clf) for name,clf in [('logistic_regression',LogisticRegression(max_iter=500,class_weight='balanced')),('multinomial_nb',MultinomialNB(alpha=.5))]}; vals={}
+    models={name:make_pipeline(TfidfVectorizer(ngram_range=(1,2),max_features=60000,sublinear_tf=True,min_df=1 if source.startswith("synthetic") else 5),clf) for name,clf in [('logistic_regression',LogisticRegression(max_iter=500,class_weight='balanced')),('multinomial_nb',MultinomialNB(alpha=.5))]}; vals={}
     for name,m in models.items():
         m.fit(tr.text,tr.label); vals[name]=float(f1_score(va.label,m.predict(va.text),average='macro',zero_division=0))
     name=max(vals,key=vals.get); model=models[name]; pred=model.predict(te.text)

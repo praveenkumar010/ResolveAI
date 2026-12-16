@@ -1,0 +1,50 @@
+name: Build and deploy GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r requirements.txt playwright
+      - run: python fetch_cfpb.py
+      - run: python train.py --data data/complaints.csv --max-rows 6000
+      - run: python -m pytest -q
+      - run: python export_model.py
+      - run: node test_parity.mjs
+      - run: python -m playwright install --with-deps chromium
+      - run: python browser_smoke.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pages-model-metrics
+          path: artifacts/metrics.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy tested static site
+        id: deployment
+        uses: actions/deploy-pages@v4
