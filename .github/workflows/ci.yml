@@ -1,0 +1,38 @@
+name: Train demo and benchmark
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python train.py --demo
+      - run: python -m pytest -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: demo-training-results
+          path: artifacts/
+  benchmark:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Download limited public CFPB narrative sample
+        run: python fetch_cfpb.py
+      - run: python train.py --data data/complaints.csv --max-rows 6000
+      - run: python -m pytest -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cfpb-benchmark-metrics
+          path: artifacts/metrics.json
